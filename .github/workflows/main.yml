@@ -1,0 +1,48 @@
+name: Build iOS Tweak
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build Tweak (.deb)
+    runs-on: macos-latest
+
+    steps:
+      - name: 1. Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: 2. Install ldid and xz
+        run: |
+          brew install ldid xz
+
+      - name: 3. Install Theos and SDK
+        run: |
+          git clone --recursive https://github.com/theos/theos.git $HOME/theos
+          mkdir -p $HOME/theos/sdks
+          curl -L https://github.com/theos/sdks/releases/download/v0.3.4/iPhoneOS16.5.sdk.tar.xz | tar -xJ -C $HOME/theos/sdks
+
+      - name: 4. Build Rootless
+        env:
+          THEOS: ${{ env.HOME }}/theos
+        run: |
+          make clean
+          make package FINALPACKAGE=1 THEOS_PACKAGE_SCHEME=rootless
+
+      - name: 5. Build Rootful
+        env:
+          THEOS: ${{ env.HOME }}/theos
+        run: |
+          make clean
+          make package FINALPACKAGE=1
+
+      - name: 6. Upload .deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: tweak-packages
+          path: packages/*.deb
+          if-no-files-found: error
