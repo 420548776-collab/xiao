@@ -1,0 +1,9 @@
+Package: com.yourname.mytweak
+Name: MyTweak
+Version: 1.0.0
+Architecture: iphoneos-arm
+Description: A simple iOS Tweak built via GitHub Actions.
+Maintainer: YourName
+Author: YourName
+Section: Tweaks
+Depends: mobilesubstrate (>= 0.9.5000)
